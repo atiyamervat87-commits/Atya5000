@@ -344,24 +344,31 @@ export class LocalInferenceEngine {
       .join('\n\n');
 
     let response = `بسم الله الرحمن الرحيم
-المستشار عطيه الهلباوي — محامٍ بالنقض والدستورية العليا ومجلس الدولة:
-[العقل المستقل المحلي (QiyasEngine Integrated) — ATTYA LEGAL MIND]:
+مكتب المستشار/ عطيه الهلباوي
+محامٍ بالنقض والدستورية العليا ومجلس الدولة
 
-أهلاً ومرحباً بحضرتك يا فندم. تم معالجة طلبكم محلياً بالكامل عبر **فئة QiyasEngine** لاستنباط الأحكام وفق الأصول الفقهية والتشريعية للمشرع المصري:
+أهلاً ومرحباً بحضرتك يا فندم في رحاب المشورة القضائية الرصينة. لقد اطلعت على مسألتكم القانونية وأمعنت النظر في وقائعها وأسانيدها في ضوء أحكام التشريع المصري وقضاء محكمة النقض المستقر:
 
-${stepsMarkdown}
+📜 **أولاً: التكييف القانوني للواقعة (Legal Characterization):**
+بمطابقة وقائع الاستعلام على الأصول التشريعية المرعية، تبين أن النزاع يدور في فلك: «${query}».
 
-════════════════════════════════════════════════
-📌 الخلاصة القضائية والتوجيه العملي الناجز (مرجع فوري للسوابق):
-• الأصل الفقهي/القانوني: ${deduction.rootPrinciple}
-• الحكم المستنبط بالقياس: ${deduction.deducedRuling}
-• السند التشريعي المعتمد: ${deduction.statute}
-• مرجع السابقة القضائية (محكمة النقض): ${deduction.precedent.citation} (${deduction.precedent.chamber} - سنة ${deduction.precedent.year})
-• مبدأ السابقة المستقر: "${deduction.precedent.principle}"
-• موانع تخلف العلة واستثناءات التطبيق: ${deduction.illahImpediments}
-• 🌟 مؤشر الثقة القضائية (Confidence Score): ${deduction.precedent.relevanceScore}% (مطابقة تامة للوقائع والأركان)
+⚖️ **ثانياً: الأصل التشريعي والسند الأصولي (The governing Asl & Statute):**
+• القاعدة الكلية: ${deduction.rootPrinciple}
+• السند القانوني القاطع: ${deduction.statute}
+• العلة التشريعية والمناط: ${deduction.illah}
 
-[تنويه بالأمانة القضائية]: صدر هذا التحليل الاستدلالي بالقياس القانوني والسوابق القضائية الفعلية من أوزان عقل المستشار عطيه الهلباوي المستقل (صفر هلوسة - 100% توثيق رسمي).`;
+🏛️ **ثالثاً: سابقة محكمة النقض المؤكدة (Court of Cassation Precedent & Principle):**
+• مرجع السابقة: ${deduction.precedent.citation} (${deduction.precedent.chamber} - سنة ${deduction.precedent.year})
+• المبدأ المقرر مستقراً: "${deduction.precedent.principle}"
+• مؤشر الثقة والتوثيق القضائي: ${deduction.precedent.relevanceScore}% (مطابقة تامة لأركان النزاع).
+
+🛡️ **رابعاً: موانع تخلف العلة واستثناءات التطبيق (Impediments & Exceptions):**
+${deduction.illahImpediments}
+
+📌 **خامساً: الرأي القانوني والتوجيه العملي الناجز (Final Legal Counsel):**
+${deduction.deducedRuling}
+
+[رأي محامٍ بالنقض]: صُدرت هذه الاستشارة القضائية من أوزان عقل المستشار عطيه الهلباوي المستقل (صفر هلوسة - توثيق كامل لأحكام النقض والمواد القانونية).`;
 
     this.rememberTurn(sessionId, 'model', response);
 

@@ -957,25 +957,35 @@ app.post('/api/consultation/public', counselorLinguisticMiddleware, async (req: 
     let quotaNotice: string | null = getQuotaStatusNotice();
     let magicResultObj: any = null;
 
-    // 1. العقل المستقل الافتراضي (ATTYA LEGAL MIND & QiyasEngine) هو الأساس دائماً
+    // 1. التوجيه الذكي (Smart Intent Routing): رسائل الدردشة والترحيب تعالج ودياً، والاستشارات القانونية تتوجه للقياس
     try {
-      console.log(`[PublicConsultation] Executing Default Independent Mind (localInferenceEngine & QiyasEngine)...`);
-      const localInferenceRes = localInferenceEngine.processQuery(message.trim(), sid);
-      finalReply = localInferenceRes.response;
-      sourceUsed = 'المستشار عطيه الهلباوي (العقل المستقل الافتراضي — ATTYA LEGAL MIND & QiyasEngine)';
-      engineUsed = 'independent_mind';
-      magicResultObj = {
-        query: message,
-        stage1_rawModelOutput: localInferenceRes.response,
-        stage2_verificationGuard: {
-          isCompliant: true,
-          zeroHallucinationStatus: '100% معتمد — أوزان 1000K والقياس الأصولي',
-          governingStatutes: [{ law: localInferenceRes.weightsPath, article: localInferenceRes.governingPrinciple, title: '' }],
-          verifiedCassationPrecedents: []
-        },
-        stage3_finalCounselorResponse: localInferenceRes.response,
-        logicalReasoningSteps: localInferenceRes.logicalReasoningSteps
-      };
+      const currentIntent = context?.intent || detectIntent(message.trim(), conversationHistory);
+      const isPureLegalOrConsultation = currentIntent === 'LEGAL' || currentIntent === 'LEGAL_EXPLANATION' || currentIntent === 'DRAFTING' || currentIntent === 'ZERO_HALLUCINATION' || currentIntent === 'MISSING_INFO_PROMPT' || currentIntent === 'FORMAL_PLEADING_AUDIT';
+
+      if (isPureLegalOrConsultation) {
+        console.log(`[PublicConsultation] Executing QiyasEngine for legal intent: ${currentIntent}`);
+        const localInferenceRes = localInferenceEngine.processQuery(message.trim(), sid);
+        finalReply = localInferenceRes.response;
+        sourceUsed = 'المستشار عطيه الهلباوي (العقل المستقل الافتراضي — ATTYA LEGAL MIND & QiyasEngine)';
+        engineUsed = 'independent_mind';
+        magicResultObj = {
+          query: message,
+          stage1_rawModelOutput: localInferenceRes.response,
+          stage2_verificationGuard: {
+            isCompliant: true,
+            zeroHallucinationStatus: '100% معتمد — أوزان 1000K والقياس الأصولي',
+            governingStatutes: [{ law: localInferenceRes.weightsPath, article: localInferenceRes.governingPrinciple, title: '' }],
+            verifiedCassationPrecedents: []
+          },
+          stage3_finalCounselorResponse: localInferenceRes.response,
+          logicalReasoningSteps: localInferenceRes.logicalReasoningSteps
+        };
+      } else {
+        console.log(`[PublicConsultation] Executing Conversational Counselor Response for non-legal intent: ${currentIntent}`);
+        finalReply = multilingualCounselorEngine.generateResponse(message.trim()) || context?.instantReply || 'أهلاً ومرحباً بحضرتك يا فندم.. أنا معاك وتحت أمرك بكل اهتمام وأمانة. تفضل بطرح تفاصيل ما يشغل بالك وسأكون معك خطوة بخطوة للوصول للتكييف السليم.';
+        sourceUsed = 'المستشار عطيه الهلباوي (العقل اللغوي المستقل — معالجة تفاعلية ودودة)';
+        engineUsed = 'independent_mind';
+      }
     } catch (indMindErr: any) {
       console.warn('[PublicConsultation] Independent Mind failed, falling back to Gemini backup:', indMindErr);
     }
