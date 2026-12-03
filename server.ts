@@ -33,6 +33,8 @@ import { royalFaultDetector } from './src/server/selfHealing/faultDetector.ts';
 import { royalAutoRecovery } from './src/server/selfHealing/autoRecovery.ts';
 import { royalPhase2Tester } from './src/server/selfHealing/phase2Tester.ts';
 import { localInferenceEngine } from './src/server/localInference.ts';
+import { legalBenchmarkRunner } from './src/server/legalBenchmarkSuite.ts';
+import { legalReliabilityGuard } from './src/server/legalReliabilityGuard.ts';
 
 dotenv.config();
 
@@ -164,6 +166,15 @@ app.get('/api/weights/inspect', (req: Request, res: Response) => {
     res.json(inspection);
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Error inspecting weights' });
+  }
+});
+
+app.get('/api/royal/legal-benchmarks', (req: Request, res: Response) => {
+  try {
+    const report = legalBenchmarkRunner.runAllTests();
+    res.json({ success: true, report });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Error running benchmarks' });
   }
 });
 

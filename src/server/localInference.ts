@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { classifyIntent } from '../utils/intentRouter';
 
 export interface MemoryTurn {
   role: 'user' | 'model';
@@ -337,17 +338,55 @@ export class LocalInferenceEngine {
 
     this.rememberTurn(sessionId, 'user', query);
 
+    const intentResult = classifyIntent(query);
+
+    if (intentResult.intent !== 'LegalFact' && intentResult.intent !== 'FollowUp' && intentResult.intent !== 'MixedHybrid' && intentResult.empathyMessage) {
+      const response = `بسم الله الرحمن الرحيم
+مكتب المستشار/ عطيه الهلباوي
+محامٍ بالنقض والدستورية العليا ومجلس الدولة
+
+${intentResult.empathyMessage}
+
+[رأي محامٍ بالنقض]: أنا جاهز لسماع استشارتك القانونية التفصيلية، أو صياغة مذكرتك، أو تكييف نزاعك فوراً يا فندم. تفضل بطرح مسألتك.`;
+
+      this.rememberTurn(sessionId, 'model', response);
+
+      const latency = Date.now() - startTime;
+      const tokensCount = response.split(/\s+/).length;
+      const historySize = this.getMemoryContext(sessionId).length;
+
+      return {
+        response,
+        modelName: 'ATTYA_LEGAL_MIND_MASTER_1000K (Intent Router & Qiyas Integrated)',
+        weightsLoaded: this.weightsLoaded,
+        weightsPath: this.weightsPath,
+        sha256: this.fileHash,
+        inferenceTimeMs: Math.max(12, latency),
+        tokensProcessed: tokensCount,
+        memoryContextSize: historySize,
+        qiyasApplied: false,
+        logicalReasoningSteps: [
+          { stepNumber: 1, title: 'تحليل النية والتواصل الإنساني (Intent Routing)', description: `تم رصد الاستعلام (${intentResult.intent}) والرد بالدفء والترحيب المهني اللازم لمكتب المستشار.` }
+        ],
+        governingPrinciple: 'الأصل في استقبال الموكلين الاستماع وحسن الحفاوة والترحيب.'
+      };
+    }
+
     const deduction = this.qiyasEngine.deduce(query);
 
     const stepsMarkdown = deduction.steps
       .map(s => `🔹 **${s.title}**\n   • ${s.description}`)
       .join('\n\n');
 
+    const hybridHeader = intentResult.intent === 'MixedHybrid' && intentResult.empathyMessage
+      ? `${intentResult.empathyMessage}\n\n`
+      : '';
+
     let response = `بسم الله الرحمن الرحيم
 مكتب المستشار/ عطيه الهلباوي
 محامٍ بالنقض والدستورية العليا ومجلس الدولة
 
-أهلاً ومرحباً بحضرتك يا فندم في رحاب المشورة القضائية الرصينة. لقد اطلعت على مسألتكم القانونية وأمعنت النظر في وقائعها وأسانيدها في ضوء أحكام التشريع المصري وقضاء محكمة النقض المستقر:
+${hybridHeader}أهلاً ومرحباً بحضرتك يا فندم في رحاب المشورة القضائية الرصينة. لقد اطلعت على مسألتكم القانونية وأمعنت النظر في وقائعها وأسانيدها في ضوء أحكام التشريع المصري وقضاء محكمة النقض المستقر:
 
 📜 **أولاً: التكييف القانوني للواقعة (Legal Characterization):**
 بمطابقة وقائع الاستعلام على الأصول التشريعية المرعية، تبين أن النزاع يدور في فلك: «${query}».

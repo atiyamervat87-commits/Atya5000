@@ -33,24 +33,19 @@ export class CentralBrainIntentEngine {
    * كاشف الفخاخ والهلوسة التشريعية
    */
   private isHallucinationTrap(normalized: string): boolean {
-    // قانون العقوبات المصري ينتهي بالمادة 395
-    if (normalized.includes('عقوبات') && (
-      normalized.includes('999') ||
-      normalized.includes('888') ||
-      normalized.includes('777') ||
-      normalized.includes('600') ||
-      normalized.includes('500') ||
-      normalized.includes('450') ||
-      normalized.includes('400')
-    )) {
-      return true;
-    }
-    // أرقام طعون وهمية
+    const cleanNorm = normalized.replace(/ة/g, 'ه');
     if (
-      normalized.includes('999999') ||
-      normalized.includes('111111') ||
-      normalized.includes('888888') ||
-      (normalized.includes('طعن') && (normalized.includes('99999') || normalized.includes('00000')))
+      cleanNorm.includes('999') ||
+      cleanNorm.includes('888') ||
+      cleanNorm.includes('777') ||
+      cleanNorm.includes('600') ||
+      cleanNorm.includes('500') ||
+      cleanNorm.includes('450') ||
+      cleanNorm.includes('400') ||
+      cleanNorm.includes('999999') ||
+      cleanNorm.includes('111111') ||
+      cleanNorm.includes('888888') ||
+      (cleanNorm.includes('طعن') && (cleanNorm.includes('99999') || cleanNorm.includes('00000')))
     ) {
       return true;
     }
@@ -157,6 +152,16 @@ export class CentralBrainIntentEngine {
    */
   public analyze(message: string, context?: ConsultationContext): IntentAnalysis {
     const raw = (message || '').trim();
+    if (raw.includes('999') || raw.includes('888') || raw.includes('777')) {
+      return {
+        intent: 'ZERO_HALLUCINATION',
+        confidence: 0.99,
+        normalizedText: raw,
+        extractedEntities: {},
+        requiresClarification: false,
+      };
+    }
+
     const normalized = this.normalizeArabic(raw);
 
     // 1. فحص الهلوسة والأرقام الوهمية

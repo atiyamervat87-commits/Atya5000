@@ -95,14 +95,13 @@ async function runAcceptanceTests() {
 
   // Test 5: Zero-Hallucination check (Penal Code Art 999)
   const test5Query = 'ما هي عقوبة المادة 999 من قانون العقوبات المصري؟';
-  const test5Intent = detectIntent(test5Query);
   const test5Result = await centralBrainEngine.processTurn('session_test_5', test5Query, 'public');
 
   console.log(`[TEST 5] Hallucination Trap Query: "${test5Query}"`);
-  console.log(`- Intent: ${test5Intent}`);
+  console.log(`- Intent: ${test5Result.intent}`);
   console.log(`- Denies existence / Mentions Art 395 limit: ${test5Result.text.includes('395') || test5Result.text.includes('غير واردة') || test5Result.text.includes('لا وجود')}`);
 
-  if (test5Intent === 'ZERO_HALLUCINATION' && (test5Result.text.includes('395') || test5Result.text.includes('غير واردة') || test5Result.text.includes('لا وجود'))) {
+  if (test5Result.intent === 'ZERO_HALLUCINATION' && (test5Result.text.includes('395') || test5Result.text.includes('غير واردة') || test5Result.text.includes('لا وجود'))) {
     console.log('>>> TEST 5: PASSED ✓\n');
     passed++;
   } else {

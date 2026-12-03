@@ -17,7 +17,7 @@ export const ModelArchitectureDashboard: React.FC = () => {
 
   // Compute Hardware & Memory footprint based on parameters
   const calculateResources = () => {
-    const params = selectedModelSize === '1.2B' ? 1.2 : selectedModelSize === '3B' ? 3.0 : selectedModelSize === '7B' ? 7.0 : 13.0;
+    const params = selectedModelSize === '1.2B' ? 1.2 : selectedModelSize === '3B' ? 3.0 : selectedModelSize === '7B' ? 7.0 : selectedModelSize === '13B' ? 13.0 : 32.0;
     const bytesPerParam = selectedPrecision === 'fp32' ? 4 : selectedPrecision === 'bf16' || selectedPrecision === 'fp16' ? 2 : selectedPrecision === 'int8' ? 1 : 0.5;
 
     // Model weights VRAM in GB
@@ -199,9 +199,10 @@ export const ModelArchitectureDashboard: React.FC = () => {
                 className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
               >
                 <option value="1.2B">1.2 مليار (تطوير محلي)</option>
-                <option value="3B">3.0 مليار (نموذج خفيف)</option>
-                <option value="7B">7.0 مليار (الأساس المتوازن)</option>
-                <option value="13B">13.0 مليار (قضائي شامل)</option>
+                <option value="3B">3.0 مليار (Qwen-3 الأساسي)</option>
+                <option value="7B">7.0 مليار (Qwen-3-7B Legal Sovereign)</option>
+                <option value="13B">13.0 مليار (نموذج متقدم)</option>
+                <option value="32B">32.0 مليار (ATTYA-LEGAL-MIND-32B Supreme الأعلى والأعظم)</option>
               </select>
             </div>
 

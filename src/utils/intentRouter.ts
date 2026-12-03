@@ -4,7 +4,7 @@
  * لدعم محاور عقل المستشار عطيه الهلباوي بكافة اللهجات واللغات مع طبقة العاطفة والدفء الإنساني.
  */
 
-export type UserIntent = 'Greeting' | 'HelpRequest' | 'LegalFact' | 'Social' | 'FollowUp';
+export type UserIntent = 'Greeting' | 'HelpRequest' | 'LegalFact' | 'Social' | 'FollowUp' | 'MixedHybrid';
 
 export interface IntentResult {
   intent: UserIntent;
@@ -19,9 +19,29 @@ export function classifyIntent(text: string): IntentResult {
   // 1. Greeting (تحيات وسلام)
   const greetings = [
     'السلام عليكم', 'سلام عليكم', 'صباح الخير', 'مساء الخير', 'أهلاً', 'اهلا', 'مرحباً', 'مرحبا',
-    'ازيك', 'ازي حضرتك', 'كيف حالك', 'شلونك', 'حياك', 'أهلا بحضرتك', 'مرحباً بحضرتك'
+    'ازيك', 'ازي حضرتك', 'كيف حالك', 'شلونك', 'حياك', 'أهلا بحضرتك', 'مرحباً بحضرتك', 'عامل إيه'
   ];
-  if (greetings.some(g => lower.includes(g)) && t.length < 45 && !lower.includes('عقد') && !lower.includes('قضية') && !lower.includes('مشكلة')) {
+
+  const legalKeywords = [
+    'صحة ونفاذ', 'عقد', 'بيع', 'شقة', 'إيصال', 'ايصال', 'أمانة', 'امانة', 'شيك', 'محكمة', 'جنحة',
+    'جناية', 'دعوى', 'قضية', 'طلاق', 'نفقة', 'ميراث', 'تركة', 'فصل', 'تعسفي', 'عمل', 'استئناف',
+    'طعن', 'نقض', 'إيجار', 'ايجار', 'طرد', 'إخلاء', 'اخلاء', 'محضر', 'شرطة', 'نيابة', 'محامي',
+    'تزوير', 'كمبيالة', 'مستحقات', 'تعويض', 'حكم', 'جريمة', 'حبس', 'إعدام', 'سرقة', 'نصب', 'مادة', 'قانون'
+  ];
+
+  const hasGreeting = greetings.some(g => lower.includes(g));
+  const hasLegal = legalKeywords.some(k => lower.includes(k));
+
+  // 0. MixedHybrid (تحية + استفسار قانوني في رسالة واحدة)
+  if (hasGreeting && hasLegal) {
+    return {
+      intent: 'MixedHybrid',
+      confidence: 0.98,
+      empathyMessage: 'أهلاً ومرحباً بحضرتك يا فندم، نورتنا وشرفت مكتب المستشار عطيه الهلباوي. يسعدني جداً سؤالك واطمئنانك، وتحت أمرك في دراسة وتكييف هذه المسألة القانونية بكل أمانة وعناية:'
+    };
+  }
+
+  if (hasGreeting && t.length < 45 && !hasLegal) {
     return {
       intent: 'Greeting',
       confidence: 0.96,
@@ -32,9 +52,9 @@ export function classifyIntent(text: string): IntentResult {
   // 2. HelpRequest / Hesitation (استئذان، تردد، طلب مساعدة مبدئي)
   const helpRequests = [
     'عندي مشكلة', 'عندي مشكله', 'مش عارف', 'تقدر تساعدني', 'ممكن استشارة', 'عايز استشيرك',
-    'تفتكر', 'محتار', 'عيزك', 'عاوزك', 'عندى مشكلة', 'عندى مشكله', 'هل تققدر', 'ممكن أسأل'
+    'تفتكر', 'محتار', 'عيزك', 'عاوزك', 'عندى مشكلة', 'عندى مشكله', 'هل تققدر', 'ممكن أسأل', 'هل تسمح لي أسألك'
   ];
-  if (helpRequests.some(h => lower.includes(h))) {
+  if (helpRequests.some(h => lower.includes(h)) && !hasLegal) {
     return {
       intent: 'HelpRequest',
       confidence: 0.92,
@@ -43,13 +63,7 @@ export function classifyIntent(text: string): IntentResult {
   }
 
   // 3. LegalFact (واقعة قانونية صريحة أو استفسار قانوني)
-  const legalKeywords = [
-    'صحة ونفاذ', 'عقد', 'بيع', 'شقة', 'إيصال', 'ايصال', 'أمانة', 'امانة', 'شيك', 'محكمة', 'جنحة',
-    'جناية', 'دعوى', 'قضية', 'طلاق', 'نفقة', 'ميراث', 'تركة', 'فصل', 'تعسفي', 'عمل', 'استئناف',
-    'طعن', 'نقض', 'إيجار', 'ايجار', 'طرد', 'إخلاء', 'اخلاء', 'محضر', 'شرطة', 'نيابة', 'محامي',
-    'تزوير', 'كمبيالة', 'مستحقات', 'تعويض', 'حكم', 'جريمة', 'حبس', 'إعدام', 'سرقة', 'نصب', 'مادة', 'قانون'
-  ];
-  if (legalKeywords.some(k => lower.includes(k))) {
+  if (hasLegal) {
     return {
       intent: 'LegalFact',
       confidence: 0.94,
