@@ -18,8 +18,8 @@ export function classifyIntent(text: string): IntentResult {
 
   // 1. Greeting (تحيات وسلام)
   const greetings = [
-    'السلام عليكم', 'سلام عليكم', 'صباح الخير', 'مساء الخير', 'أهلاً', 'اهلا', 'مرحباً', 'مرحبا',
-    'ازيك', 'ازي حضرتك', 'كيف حالك', 'شلونك', 'حياك', 'أهلا بحضرتك', 'مرحباً بحضرتك', 'عامل إيه'
+    'السلام عليكم', 'سلام عليكم', 'سلامي', 'سلام', 'صباح الخير', 'مساء الخير', 'أهلاً', 'اهلا', 'مرحباً', 'مرحبا',
+    'ازيك', 'ازي حضرتك', 'كيف حالك', 'كيف الحال', 'شلونك', 'حياك', 'أهلا بحضرتك', 'مرحباً بحضرتك', 'عامل إيه', 'أخبارك', 'اخبارك'
   ];
 
   const legalKeywords = [
@@ -31,6 +31,19 @@ export function classifyIntent(text: string): IntentResult {
 
   const hasGreeting = greetings.some(g => lower.includes(g));
   const hasLegal = legalKeywords.some(k => lower.includes(k));
+
+  // 0.2 Meta statement / Platform feedback / System update check
+  const metaKeywords = [
+    'تم بحمد الله', 'ربط القوى', 'العقل المستقل', 'الاوزان', 'النظام يعمل', 'المنصة', 
+    'تقرير', 'فحص', 'اختبار', 'التكليف', 'المنظومة', 'الهلباوي', 'عبقرينو', 'المالك'
+  ];
+  if (metaKeywords.some(m => lower.includes(m)) && !lower.includes('عندي نزاع') && !lower.includes('قضية ضدي') && !lower.includes('عايز ارفع دعوى')) {
+    return {
+      intent: 'Social',
+      confidence: 0.99,
+      empathyMessage: 'الحمد لله رب العالمين، ونسأل الله التوفيق والسداد دائماً! نحن نعمل بلا كلل لتطوير هذه المنصة الملكية لخدمة محراب العدالة والقانون بكل دقة وأمانة. هل لديك أي استشارة قانونية أو مسألة قضائية ترغب في أن نبحثها معاً؟'
+    };
+  }
 
   // 0. MixedHybrid (تحية + استفسار قانوني في رسالة واحدة)
   if (hasGreeting && hasLegal) {

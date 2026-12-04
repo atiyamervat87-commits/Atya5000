@@ -164,6 +164,17 @@ export class CentralBrainIntentEngine {
 
     const normalized = this.normalizeArabic(raw);
 
+    const metaCheckTerms = ['تم بحمد الله', 'ربط القوى', 'العقل المستقل', 'الاوزان', 'النظام يعمل', 'المنصة', 'تقرير', 'فحص', 'اختبار'];
+    if (metaCheckTerms.some(m => normalized.includes(m)) && !normalized.includes('دعوى') && !normalized.includes('نزاع')) {
+      return {
+        intent: 'COLLOQUIAL_CHECKIN',
+        confidence: 0.99,
+        normalizedText: normalized,
+        extractedEntities: {},
+        requiresClarification: false,
+      };
+    }
+
     // 1. فحص الهلوسة والأرقام الوهمية
     if (this.isHallucinationTrap(normalized)) {
       return {

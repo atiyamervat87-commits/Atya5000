@@ -7,7 +7,7 @@
       "description": "نسخة كاملة بأوزان عقل المستشار عطيه الهلباوي النهائية (1000K Master Checkpoint + Vocabulary + Inference)",
       "parameters": 552704,
       "size_mb": 40.78,
-      "sha256": "e7c08af33f5bb71b0bd9ef9a1ff4b2631ac602c673e3f46504ea526151a70552",
+      "sha256": "19ee2c9fcf392693555be97ef877bdf817a3d0d099a8eebe37bb7e04d08e2af2",
       "download_url": "/downloads/ATTYA_LEGAL_MIND_FULL_WEIGHTS_MASTER.zip"
     },
     {
@@ -15,14 +15,14 @@
       "description": "العقل المستقل: الكود والأوزان والبيانات والقاموس وحزمة التقييم المعيارية المستقلة",
       "parameters": 552704,
       "size_mb": 40.78,
-      "sha256": "e7c08af33f5bb71b0bd9ef9a1ff4b2631ac602c673e3f46504ea526151a70552",
+      "sha256": "19ee2c9fcf392693555be97ef877bdf817a3d0d099a8eebe37bb7e04d08e2af2",
       "download_url": "/api/download/attya-legal-mind-zip"
     },
     {
       "name": "ATTYA_LEGAL_ADVISOR_MAGIC_MIND.zip",
       "description": "برنامج المستشار عطيه الهلباوي المطور بعد دمج العقل الجديد وخط المعالجة ثلاثي المراحل",
-      "size_mb": 46.81,
-      "sha256": "08186440b8acb3dd541234cc32a3fd2048b3f489a4780944be8dae48248a3310",
+      "size_mb": 46.86,
+      "sha256": "e8bcfa9d927d8fa4693315f37c43a6f6d4c70e9da6f73cf64eec2e773f4f52e5",
       "download_url": "/api/download/attya-advisor-zip"
     }
   ]

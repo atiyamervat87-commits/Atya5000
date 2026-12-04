@@ -396,7 +396,7 @@ export const PublicConsultationRoom: React.FC<PublicConsultationRoomProps> = ({
               }`}
             >
               <Zap className="w-3 h-3" />
-              <span>تلقائي (Gemini 3.8 + العقل المستقل)</span>
+              <span>تلقائي (Qwen-3 + العقل المستقل)</span>
             </button>
             <button
               onClick={() => setEngineMode('independent_mind_only')}
