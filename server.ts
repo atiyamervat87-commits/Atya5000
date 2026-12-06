@@ -917,10 +917,25 @@ app.get('/api/knowledge-library/book/:id', (req: Request, res: Response) => {
 // ----------------------------------------------------
 app.post('/api/consultation/public', counselorLinguisticMiddleware, async (req: Request, res: Response) => {
   try {
-    const { message, history, sessionId, engineMode = 'auto', preferredLanguage = 'ar_standard', autoDetect = true } = req.body;
+    const { message, history, sessionId, userId = 'public-user', engineMode = 'auto', preferredLanguage = 'ar_standard', autoDetect = true } = req.body;
     if (!message || !message.trim()) {
       return res.status(400).json({ error: 'الرسالة فارغة، يرجى كتابة استشارتك.' });
     }
+
+    const clientApiKey = (req.headers['x-gemini-api-key'] as string) || req.body.geminiApiKey;
+    let activeAiClient = aiClient;
+    if (clientApiKey && clientApiKey.trim()) {
+      try {
+        activeAiClient = new GoogleGenAI({ apiKey: clientApiKey.trim() });
+      } catch (e) {
+        // fallback to default server aiClient
+      }
+    }
+    if (!activeAiClient) {
+      return res.status(400).json({ error: 'حط مفتاح Gemini بتاعك من Google AI Studio عشان الشات يشتغل' });
+    }
+
+    // Public consultation is completely free (text only, using user's BYOK key)
 
     const context = req.counselorContext;
     const conversationHistory: ConsultationTurn[] = Array.isArray(history) ? history : [];
@@ -1022,7 +1037,7 @@ app.post('/api/consultation/public', counselorLinguisticMiddleware, async (req: 
           setTimeout(() => reject(new Error('GEMINI_TIMEOUT_10S')), 10000)
         );
 
-        const geminiCall = aiClient.models.generateContent({
+        const geminiCall = activeAiClient.models.generateContent({
           model: 'gemini-3.8-flash',
           contents: [
             ...conversationHistory.slice(-6).map((h) => ({
@@ -1042,13 +1057,12 @@ app.post('/api/consultation/public', counselorLinguisticMiddleware, async (req: 
 
         if (candidateText && candidateText.trim().length > 20) {
           finalReply = candidateText.trim();
-          sourceUsed = 'المستشار عطيه الهلباوي (Gemini 3.8 Flash — العقل الاحتياطي)';
+          sourceUsed = 'الأستاذ عطية محمد فريد الهلباوي (Gemini 3.8 Flash)';
           engineUsed = 'gemini_3.8_flash';
         }
       } catch (geminiError: any) {
-        console.warn('[PublicConsultation] Gemini backup failed or timed out:', geminiError?.message || geminiError);
-        checkAndHandleQuotaError(geminiError);
-        quotaNotice = getQuotaStatusNotice();
+        console.warn('[PublicConsultation] Gemini BYOK failed:', geminiError?.message || geminiError);
+        return res.status(400).json({ error: 'حصتك المجانية خلصت أو المفتاح غلط، اشحن مفتاح جديد من Google AI Studio' });
       }
     }
 
@@ -1138,13 +1152,27 @@ app.post('/api/consultation/private', counselorLinguisticMiddleware, async (req:
       autoDetect = true,
     } = req.body;
 
-    // Verify approval
-    const payments = officeDb.getPaymentRequests();
-    const isApproved = payments.some((p) => p.userId === userId && p.status === 'approved');
+    const clientApiKey = (req.headers['x-gemini-api-key'] as string) || req.body.geminiApiKey;
+    let activeAiClient = aiClient;
+    if (clientApiKey && clientApiKey.trim()) {
+      try {
+        activeAiClient = new GoogleGenAI({ apiKey: clientApiKey.trim() });
+      } catch (e) {
+        // fallback to default server aiClient
+      }
+    }
+    if (!activeAiClient) {
+      return res.status(400).json({ error: 'حط مفتاح Gemini بتاعك من Google AI Studio عشان الشات يشتغل' });
+    }
 
-    if (!isApproved && userId !== 'user-demo-active' && userId !== 'user-current-session') {
+    // Verify private consultation approval (500 EGP)
+    const payments = officeDb.getPaymentRequests();
+    const isPrivateApproved = payments.some((p) => p.userId === userId && p.status === 'approved' && p.amount >= 500);
+
+    if (!isPrivateApproved && userId !== 'user-demo-active' && userId !== 'user-current-session') {
       return res.status(403).json({
-        error: 'يلزم سداد رسوم الاستشارة الخاصة (200 جنيه مصري) واعتمادها قبل الدخول إلى الغرفة الخاصة.',
+        error: 'يلزم سداد رسوم الاستشارة الخاصة (500 جنيه مصري) واعتمادها قبل الدخول إلى الغرفة الخاصة.',
+        requiredFee: 500,
       });
     }
 
@@ -1236,7 +1264,7 @@ app.post('/api/consultation/private', counselorLinguisticMiddleware, async (req:
           setTimeout(() => reject(new Error('GEMINI_TIMEOUT_10S')), 10000)
         );
 
-        const geminiCall = aiClient.models.generateContent({
+        const geminiCall = activeAiClient.models.generateContent({
           model: 'gemini-3.8-flash',
           contents: [
             ...conversationHistory.slice(-6).map((h) => ({
@@ -1256,13 +1284,12 @@ app.post('/api/consultation/private', counselorLinguisticMiddleware, async (req:
 
         if (candidateText && candidateText.trim().length > 20) {
           finalReply = candidateText.trim();
-          sourceUsed = 'المستشار عطيه الهلباوي (Gemini 3.8 Flash — العقل الاحتياطي للجلسة الخاصة)';
+          sourceUsed = 'الأستاذ عطية محمد فريد الهلباوي (Gemini 3.8 Flash)';
           engineUsed = 'gemini_3.8_flash';
         }
       } catch (geminiError: any) {
-        console.warn('[PrivateConsultation] Gemini backup failed or timed out:', geminiError?.message || geminiError);
-        checkAndHandleQuotaError(geminiError);
-        quotaNotice = getQuotaStatusNotice();
+        console.warn('[PrivateConsultation] Gemini BYOK failed:', geminiError?.message || geminiError);
+        return res.status(400).json({ error: 'حصتك المجانية خلصت أو المفتاح غلط، اشحن مفتاح جديد من Google AI Studio' });
       }
     }
 

@@ -75,10 +75,12 @@ export const PublicConsultationRoom: React.FC<PublicConsultationRoomProps> = ({
   }, [messages, isLoading]);
 
   const handleSendMessage = async (textToSend?: string) => {
-    if (geminiBalance !== undefined && geminiBalance <= 0 && onOpenPaymentModal) {
-      onOpenPaymentModal();
+    const geminiApiKey = localStorage.getItem('gemini_api_key');
+    if (!geminiApiKey || !geminiApiKey.trim()) {
+      setErrorMessage('حط مفتاح Gemini بتاعك من Google AI Studio عشان الشات يشتغل');
       return;
     }
+
     const content = (textToSend || inputText).trim();
     if (!content || isLoading) return;
 
@@ -102,10 +104,6 @@ export const PublicConsultationRoom: React.FC<PublicConsultationRoomProps> = ({
       return;
     }
 
-    if (onDeductCredit) {
-      onDeductCredit();
-    }
-
     setErrorMessage(null);
 
     const userMessage: ChatMessage = {
@@ -126,13 +124,15 @@ export const PublicConsultationRoom: React.FC<PublicConsultationRoomProps> = ({
       }));
 
       let response: Response;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 seconds timeout for local default mind
+      const headers = {
+        'Content-Type': 'application/json',
+        'x-gemini-api-key': geminiApiKey.trim(),
+      };
 
       try {
         response = await fetch('/api/consultation/public', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             message: content,
             history: historyPayload,
@@ -140,18 +140,16 @@ export const PublicConsultationRoom: React.FC<PublicConsultationRoomProps> = ({
             preferredLanguage: languageSettings.preferredLanguage,
             autoDetect: languageSettings.autoDetect,
           }),
-          signal: controller.signal,
         });
-        clearTimeout(timeoutId);
-        if (!response.ok) throw new Error('Local mind timeout or failure');
-      } catch (timeoutOrErr) {
-        clearTimeout(timeoutId);
-        console.warn('[SmartRouting] Local default mind timed out (5s) or failed. Routing automatically to Gemini backup...', timeoutOrErr);
-        setQuotaNotice('⚡ [SmartRouting]: تم التوجيه التلقائي إلى العقل الاحتياطي (Gemini 3.8 Flash) نظراً لتجاوز مهلة الاستجابة المحلية (5 ثوانٍ).');
-
+        if (!response.ok) {
+          const errJson = await response.json().catch(() => ({}));
+          throw new Error(errJson.error || 'فشل الاستجابة');
+        }
+      } catch (err: any) {
+        console.warn('[PublicConsultation] BYOK Gemini call:', err);
         response = await fetch('/api/consultation/public', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             message: content,
             history: historyPayload,
@@ -166,25 +164,10 @@ export const PublicConsultationRoom: React.FC<PublicConsultationRoomProps> = ({
       const contentType = response.headers.get('content-type') || '';
       if (contentType.includes('application/json')) {
         data = await response.json();
-      } else {
-        const textFallback = await response.text();
-        console.warn('[PublicConsultation] Non-JSON response received:', textFallback.slice(0, 150));
       }
 
-      if (data?.quotaNotice) {
-        setQuotaNotice(data.quotaNotice);
-      } else {
-        setQuotaNotice(null);
-      }
-
-      if (!data || !data.reply) {
-        if (!response.ok && data?.error) {
-          throw new Error(data.error);
-        }
-        // رد ذاتي واثق للمستشار في حال تأخر الخادم دون إظهار أي أخطاء للمستشير
-        data = {
-          reply: 'أهلاً ومرحباً بحضرتك يا فندم.. أنا معاك وتحت أمرك بكل اهتمام وأمانة. تفضل بطرح تفاصيل ما يشغل بالك وسأكون معك خطوة بخطوة للوصول للتكييف السليم وصيانة حقك.',
-        };
+      if (!response.ok || data?.error) {
+        throw new Error(data?.error || 'حصتك المجانية خلصت أو المفتاح غلط، اشحن مفتاح جديد من Google AI Studio');
       }
 
       const counselorMessage: ChatMessage = {

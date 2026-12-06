@@ -45,6 +45,15 @@ export const RoyalNavbar: React.FC<RoyalNavbarProps> = ({
   onOpenKnowledgeLibrary,
   onOpenLanguageSettings,
 }) => {
+  const [apiKeyInput, setApiKeyInput] = React.useState(localStorage.getItem('gemini_api_key') || '');
+  const [keySavedMessage, setKeySavedMessage] = React.useState(false);
+
+  const handleSaveApiKey = () => {
+    localStorage.setItem('gemini_api_key', apiKeyInput.trim());
+    setKeySavedMessage(true);
+    setTimeout(() => setKeySavedMessage(false), 3000);
+  };
+
   return (
     <header className="sticky top-0 z-40 bg-[#2B1914]/95 border-b border-[#D4AF37]/30 backdrop-blur-md shadow-lg shadow-black/40">
       {/* Top Royal Brand Bar */}
@@ -60,17 +69,36 @@ export const RoyalNavbar: React.FC<RoyalNavbarProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-base sm:text-lg font-bold font-amiri text-[#F5E5BD] tracking-wide">
-                  عبقرينو — المستشار عطيه الهلباوي
+                  منصة الهلباوي القانونية
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded bg-[#D4AF37]/15 text-[#E7C779] border border-[#D4AF37]/35 font-mono font-semibold">
-                  المنصة الملكية
+                  برنامج الأستاذ عطية
                 </span>
               </div>
               <p className="text-[11px] text-[#F5E5BD]/60 hidden sm:block">
-                محامٍ بالنقض والدستورية العليا • إدارة المكتب والاستشارات القضائية
+                محامٍ بالنقض والدستورية العليا • الأستاذ عطية محمد فريد الهلباوي - محامي النقض
               </p>
             </div>
           </button>
+        </div>
+
+        {/* BYOK Gemini API Key Input Bar */}
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1f120e] border border-[#D4AF37]/40 text-xs">
+          <span className="text-[#E7C779] font-semibold hidden sm:inline">مفتاح Gemini الخاص بيك:</span>
+          <input
+            type="password"
+            placeholder="أدخل مفتاح Gemini (AI Studio Key)..."
+            value={apiKeyInput}
+            onChange={(e) => setApiKeyInput(e.target.value)}
+            className="px-2 py-1 rounded bg-[#2B1914] text-[#F5E5BD] border border-[#D4AF37]/30 text-xs w-36 sm:w-48 focus:outline-none focus:border-[#D4AF37]"
+          />
+          <button
+            onClick={handleSaveApiKey}
+            className="px-2.5 py-1 rounded bg-[#D4AF37] text-[#2B1914] font-bold hover:bg-[#E7C779] transition cursor-pointer"
+          >
+            احفظ مفتاحي
+          </button>
+          {keySavedMessage && <span className="text-emerald-400 font-bold text-[10px]">✓ حفظ</span>}
         </div>
 
         {/* Action Controls & Role Switcher */}
@@ -230,7 +258,7 @@ export const RoyalNavbar: React.FC<RoyalNavbarProps> = ({
             }`}
           >
             <Lock className="w-4 h-4" />
-            <span>الوحدة الثانية: الاستشارة الخاصة (200 ج.م)</span>
+            <span>الوحدة الثانية: الاستشارة الخاصة (500 ج.م)</span>
           </button>
 
           <button

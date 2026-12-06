@@ -81,7 +81,7 @@ export const PrivateConsultationRoom: React.FC<PrivateConsultationRoomProps> = (
     {
       id: 'priv-welcome',
       sender: 'counselor',
-      text: `بسم الله الرحمن الرحيم\n\nمرحباً بحضرتكم في غرفة الاستشارة الخاصة والسرية للمستشار عطيه الهلباوي.\n\nتم اعتماد استحقاق الجلسة وسداد الرسوم الرسمية (200 ج.م). هذه الغرفة مشفرة ومخصصة للمسائل المعقدة وعالية الحساسية.\n\nيمكنكم الآن:\n1. إرسال الشرح والوقائع التفصيلية كتابةً.\n2. إرفاق المستندات الرسمية وعقود البيع والإيصالات (PDF / DOCX / صور).\n3. تسجيل رسائل صوتية واضحة عبر الميكروفون المدمج.\n4. استخدام الكاميرا المباشرة لالتقاط وفحص الوثائق فورياً.`,
+      text: `بسم الله الرحمن الرحيم\n\nمرحباً بحضرتكم في غرفة الاستشارة الخاصة والسرية للأستاذ عطية محمد فريد الهلباوي.\n\nتم اعتماد استحقاق الجلسة وسداد الرسوم الرسمية (500 ج.م - الدفع مقدم فودافون كاش / تحويل بنكي، الرد خلال 24 ساعة عمل). هذه الغرفة مشفرة ومخصصة للمسائل المعقدة وعالية الحساسية.\n\nيمكنكم الآن:\n1. إرسال الشرح والوقائع التفصيلية كتابةً.\n2. إرفاق المستندات الرسمية وعقود البيع والإيصالات (PDF / DOCX / صور) وتحليلها كاملاً.\n3. تسجيل رسائل صوتية واضحة عبر الميكروفون المدمج.\n4. استخدام الكاميرا المباشرة / الفيديو لفحص الوثائق فورياً.`,
       timestamp: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -418,16 +418,14 @@ export const PrivateConsultationRoom: React.FC<PrivateConsultationRoomProps> = (
 
   // --- Send Message ---
   const handleSendMessage = async () => {
-    if (geminiBalance !== undefined && geminiBalance <= 0 && onOpenPaymentModal) {
-      onOpenPaymentModal();
+    const geminiApiKey = localStorage.getItem('gemini_api_key');
+    if (!geminiApiKey || !geminiApiKey.trim()) {
+      setErrorMessage('حط مفتاح Gemini بتاعك من Google AI Studio عشان الشات يشتغل');
       return;
     }
+
     const text = inputText.trim();
     if (!text && !recordedAudioUrl && attachedFiles.length === 0) return;
-
-    if (onDeductCredit) {
-      onDeductCredit();
-    }
 
     setErrorMessage(null);
 
@@ -453,35 +451,36 @@ export const PrivateConsultationRoom: React.FC<PrivateConsultationRoomProps> = (
       }));
 
       let res: Response;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 seconds timeout for local default mind
+      const headers = {
+        'Content-Type': 'application/json',
+        'x-gemini-api-key': geminiApiKey.trim(),
+      };
 
       try {
         res = await fetch('/api/consultation/private', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             userId,
             message: text,
             attachments: userMessage.attachments,
             audioUrl: userMessage.audioUrl,
+            audioRecord: userMessage.audioUrl,
             history: historyPayload,
-            engineMode: 'independent_mind_only',
+            engineMode: 'gemini_backup',
             preferredLanguage: languageSettings.preferredLanguage,
             autoDetect: languageSettings.autoDetect,
           }),
-          signal: controller.signal,
         });
-        clearTimeout(timeoutId);
-        if (!res.ok) throw new Error('Local mind timeout or failure');
-      } catch (timeoutOrErr) {
-        clearTimeout(timeoutId);
-        console.warn('[SmartRouting Private] Local default mind timed out (5s) or failed. Routing automatically to Gemini backup...', timeoutOrErr);
-        setQuotaNotice('⚡ [SmartRouting]: تم التوجيه التلقائي إلى العقل الاحتياطي (Gemini 3.8 Flash) نظراً لتجاوز مهلة الاستجابة المحلية (5 ثوانٍ).');
-
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.error || 'فشل الاستجابة');
+        }
+      } catch (err: any) {
+        console.warn('[PrivateConsultation] BYOK Gemini call:', err);
         res = await fetch('/api/consultation/private', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             userId,
             message: text,
@@ -502,6 +501,10 @@ export const PrivateConsultationRoom: React.FC<PrivateConsultationRoomProps> = (
       } else {
         const textFallback = await res.text();
         console.warn('[PrivateConsultation] Non-JSON response received:', textFallback.slice(0, 150));
+      }
+
+      if (!res.ok || data?.error) {
+        throw new Error(data?.error || 'حصتك المجانية خلصت أو المفتاح غلط، اشحن مفتاح جديد من Google AI Studio');
       }
 
       if (data?.quotaNotice) {
@@ -568,15 +571,15 @@ export const PrivateConsultationRoom: React.FC<PrivateConsultationRoomProps> = (
               بوابة الدخول إلى غرفة الاستشارة الخاصة
             </h2>
             <p className="text-sm text-[#F5E5BD]/80 max-w-xl mx-auto">
-              تتيح الغرفة الخاصة فحصاً دقيقاً للمستندات والملفات والصوت، وفتح الكاميرا المباشرة، مع المستشار عطيه الهلباوي وفق ميثاق السرية المهنية.
+              تتيح الغرفة الخاصة فحصاً دقيقاً للمستندات والملفات والصوت، وفتح الكاميرا المباشرة، مع الأستاذ عطية محمد فريد الهلباوي وفق ميثاق السرية المهنية.
             </p>
           </div>
 
           {/* Payment Card Specs */}
           <div className="p-6 rounded-2xl bg-[#1f120e] border border-[#D4AF37]/30 text-right space-y-4 max-w-lg mx-auto">
             <div className="flex items-center justify-between border-b border-[#D4AF37]/20 pb-3">
-              <span className="text-xs text-[#F5E5BD]/70">الرسوم المحددة للجلسة:</span>
-              <span className="text-2xl font-bold font-mono text-[#D4AF37]">200 جنيه مصري</span>
+              <span className="text-xs text-[#F5E5BD]/70">الرسوم المحددة للجلسة (مقدم فودافون كاش / تحويل بنكي، الرد خلال 24 ساعة):</span>
+              <span className="text-2xl font-bold font-mono text-[#D4AF37]">500 جنيه مصري</span>
             </div>
 
             <div className="flex items-center justify-between border-b border-[#D4AF37]/20 pb-3">
@@ -594,9 +597,9 @@ export const PrivateConsultationRoom: React.FC<PrivateConsultationRoomProps> = (
             <div className="text-xs text-[#F5E5BD]/80 space-y-1 pt-1">
               <p><strong>تعليمات السداد:</strong></p>
               <p className="text-[11px] text-[#F5E5BD]/60">
-                1. قم بتحويل مبلغ 200 ج.م إلى رقم المحفظة (01153747612).<br />
+                1. قم بتحويل مبلغ 500 ج.م إلى رقم المحفظة (01153747612).<br />
                 2. أدخل رقم العملية المرجعي ورقم الهاتف المحول منه أدناه.<br />
-                3. سيتم مراجعة العملية وفتح الغرفة الخاصة فور التحقق.
+                3. سيتم مراجعة العملية وفتح الغرفة الخاصة فور التحقق والرد خلال 24 ساعة عمل.
               </p>
             </div>
           </div>
@@ -605,7 +608,7 @@ export const PrivateConsultationRoom: React.FC<PrivateConsultationRoomProps> = (
           {paymentStatus === 'under_review' && (
             <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-600/50 text-amber-200 text-xs flex items-center justify-center gap-2">
               <RefreshCw className="w-4 h-4 animate-spin text-[#D4AF37]" />
-              <span>طلبك قيد التحقق والمراجعة من قبل المستشار. يرجى الانتظار أو التواصل لتسريع الاعتماد.</span>
+              <span>طلبك قيد التحقق والمراجعة من قبل الأستاذ. يرجى الانتظار أو التواصل لتسريع الاعتماد والرد خلال 24 ساعة عمل.</span>
             </div>
           )}
 

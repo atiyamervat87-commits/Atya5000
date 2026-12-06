@@ -61,11 +61,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="space-y-4 max-w-3xl text-right">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#E7C779] text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-              <span>عبقرينو — المنظومة الملكية الذكية للمحاماة والاستشارات</span>
+              <span>منصة الهلباوي القانونية • نشر العدالة الناجزة</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-amiri text-[#F5E5BD] leading-tight">
-              مكتب المستشار عطيه الهلباوي
+              الأستاذ عطية محمد فريد الهلباوي - محامي النقض
             </h1>
 
             <div className="text-[#D4AF37] font-semibold text-sm sm:text-base font-amiri">
@@ -73,13 +73,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
 
             <p className="text-sm sm:text-base text-[#F5E5BD]/80 leading-relaxed font-sans">
-              أهلاً وسهلاً بكم في المنصة الملكية المتكاملة المخصصة لإدارة العمل القضائي وتقديم الاستشارات القانونية وفق أحدث التقنيات وأصول التقاليد القضائية المصرية العريقة، بموجب ترخيص نقابة المحامين العامة.
+              أهلاً وسهلاً بكم في منصة الهلباوي القانونية المتكاملة المخصصة لإدارة العمل القضائي وتقديم الاستشارات القانونية وفق أحدث التقنيات وأصول التقاليد القضائية المصرية العريقة، بموجب ترخيص نقابة المحامين العامة.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#F5E5BD]/70">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#D4AF37]" />
-                <span>السرية المهنية المصونة</span>
+                <span>السرية المهنية المصونة (المادة 65)</span>
               </span>
               <span>•</span>
               <span className="flex items-center gap-1.5">
@@ -99,7 +99,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <Scale className="w-10 h-10" />
             </div>
             <div>
-              <div className="font-bold font-amiri text-lg text-[#F5E5BD]">المستشار عطيه الهلباوي</div>
+              <div className="font-bold font-amiri text-lg text-[#F5E5BD]">الأستاذ عطية محمد فريد الهلباوي</div>
               <div className="text-[11px] text-[#D4AF37] font-mono">الرمز والختم القضائي</div>
             </div>
             <div className="text-[10px] text-[#F5E5BD]/60 border-t border-[#D4AF37]/20 pt-2 w-full">
@@ -271,7 +271,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* Card 2: Private Consultation */}
           <div className="group relative flex flex-col justify-between p-6 rounded-2xl bg-gradient-to-b from-[#2B1914] to-[#1f120e] border-2 border-[#D4AF37]/50 hover:border-[#E7C779] transition-all shadow-xl hover:shadow-[#D4AF37]/15 space-y-5">
             <div className="absolute top-4 left-4 px-2.5 py-0.5 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/40 text-[#E7C779] text-[10px] font-bold font-mono">
-              200 ج.م
+              500 ج.م
             </div>
 
             <div className="space-y-4">
@@ -284,12 +284,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   الوحدة الثانية • مشفرة وخاصة
                 </span>
                 <h3 className="text-xl font-bold font-amiri text-[#F5E5BD]">
-                  بوابة الاستشارة الخاصة
+                  بوابة الاستشارة الخاصة (500 ج.م)
                 </h3>
               </div>
 
               <p className="text-xs text-[#F5E5BD]/75 leading-relaxed">
-                جلسة استشارية خاصة وسرية مع المستشار عطيه الهلباوي مع التحقق من سداد الرسوم (200 جنيه)، وتشمل فتح الكاميرا المباشرة، والميكروفون الصوتي، وإرفاق المستندات.
+                جلسة استشارية خاصة وسرية مع الأستاذ عطية محمد فريد الهلباوي مع التحقق من سداد الرسوم (500 جنيه)، وتشمل تحليل المستندات، والرسائل الصوتية، وفيديو، والرد خلال 24 ساعة عمل.
               </p>
 
               <div className="space-y-1.5 text-[11px] text-[#F5E5BD]/60 pt-2 border-t border-[#D4AF37]/15">
